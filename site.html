@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAZOR-GRID — SECTOR 7</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#00020c;--bg2:#000510;--green:#00ff88;--cyan:#00ccff;
+  --orange:#ff6b00;--red:#ff2200;--dim:rgba(0,255,136,.15);
+  --dimC:rgba(0,204,255,.12);--text:rgba(0,255,136,.75);--muted:rgba(0,255,136,.35);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'Share Tech Mono',monospace;color:var(--green);cursor:none;}
+
+/* Cursor */
+#cur{position:fixed;width:22px;height:22px;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform .1s;}
+#cur::before{content:'';position:absolute;inset:7px;background:var(--green);clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);}
+#cur::after{content:'';position:absolute;inset:1px;border:1px solid rgba(0,255,136,.35);clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);}
+
+/* Overlays */
+#sl{position:fixed;inset:0;z-index:9000;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0,rgba(0,0,0,.12) 1px,transparent 1px,transparent 3px);}
+#vg{position:fixed;inset:0;z-index:9001;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85) 100%);}
+#gl{position:fixed;left:0;right:0;height:2px;background:rgba(0,255,136,.6);pointer-events:none;z-index:9003;opacity:0;animation:glitch 4s steps(1) infinite;}
+@keyframes glitch{0%,100%{opacity:0}5%{opacity:1;top:23%;width:60%;left:18%}6%{opacity:0}39%{opacity:1;top:67%;width:40%;left:6%}40%{opacity:0}73%{opacity:1;top:9%;width:80%;left:3%}74%{opacity:0}}
+#hbg{position:fixed;inset:0;z-index:0;opacity:.4;}
+
+/* Layout */
+#app{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;}
+
+/* Topbar */
+#tb{height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:rgba(0,2,12,.92);border-bottom:1px solid rgba(0,255,136,.18);z-index:100;}
+#logo{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;color:var(--green);text-shadow:0 0 20px var(--green);letter-spacing:6px;}
+#logo span{color:#fff;opacity:.4;}
+#tgl{font-size:8px;letter-spacing:5px;color:var(--muted);margin-top:2px;}
+#nav{display:flex;gap:4px;}
+.nb{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:4px;font-weight:700;padding:8px 18px;background:transparent;border:1px solid rgba(0,255,136,.18);color:var(--muted);cursor:none;transition:all .2s;position:relative;overflow:hidden;}
+.nb::before{content:'';position:absolute;inset:0;background:rgba(0,255,136,.05);transform:translateX(-101%);transition:transform .2s;}
+.nb:hover::before,.nb.on::before{transform:translateX(0);}
+.nb.on{color:var(--green);border-color:var(--green);box-shadow:0 0 14px rgba(0,255,136,.18);}
+.nb:hover{color:var(--green);border-color:rgba(0,255,136,.5);}
+#sb2{display:flex;gap:20px;font-size:9px;letter-spacing:3px;color:var(--muted);}
+.dot{color:var(--green);animation:blink 2s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+#clk{color:var(--cyan);}
+
+/* Content */
+#ct{flex:1;overflow:hidden;position:relative;}
+.pg{position:absolute;inset:0;overflow-y:auto;opacity:0;pointer-events:none;transition:opacity .3s;padding:40px 60px 60px;}
+.pg.on{opacity:1;pointer-events:all;}
+.pg::-webkit-scrollbar{width:3px;}
+.pg::-webkit-scrollbar-thumb{background:rgba(0,255,136,.25);}
+
+/* Ticker */
+#tkw{height:28px;flex-shrink:0;background:rgba(0,255,136,.03);border-top:1px solid rgba(0,255,136,.1);overflow:hidden;display:flex;align-items:center;}
+#tk{font-size:9px;letter-spacing:3px;color:var(--muted);white-space:nowrap;animation:ticker 35s linear infinite;}
+@keyframes ticker{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+
+/* ── PAGE HOME ─────────────────────────────────────────────── */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;min-height:calc(100vh - 200px);}
+.hbadge{font-size:8px;letter-spacing:6px;color:var(--cyan);border:1px solid var(--dimC);padding:4px 14px;display:inline-block;margin-bottom:20px;}
+.htitle{font-family:'Orbitron',sans-serif;font-size:clamp(40px,5vw,70px);font-weight:900;line-height:1;letter-spacing:4px;color:var(--green);text-shadow:0 0 30px rgba(0,255,136,.4),0 0 80px rgba(0,255,136,.12);margin-bottom:8px;}
+.htitle .d{color:rgba(255,255,255,.3);}
+.hsub{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:8px;color:var(--cyan);margin-bottom:28px;}
+.hdesc{font-family:'Rajdhani',sans-serif;font-size:17px;line-height:1.85;color:rgba(0,255,136,.6);margin-bottom:36px;max-width:480px;}
+.hstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:40px;}
+.st{border:1px solid rgba(0,255,136,.14);padding:14px;background:rgba(0,255,136,.025);position:relative;}
+.st::before{content:'';position:absolute;top:-1px;left:-1px;width:11px;height:11px;border-top:2px solid var(--green);border-left:2px solid var(--green);}
+.st::after{content:'';position:absolute;bottom:-1px;right:-1px;width:11px;height:11px;border-bottom:2px solid var(--green);border-right:2px solid var(--green);}
+.sv{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900;color:var(--green);text-shadow:0 0 12px var(--green);}
+.sl2{font-size:8px;letter-spacing:4px;color:var(--muted);margin-top:2px;}
+.cr{display:flex;gap:12px;}
+.bp{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:5px;font-weight:900;padding:16px 32px;background:var(--green);color:#000;border:none;cursor:none;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);transition:all .2s;box-shadow:0 0 24px rgba(0,255,136,.35);}
+.bp:hover{background:#00ffaa;box-shadow:0 0 40px rgba(0,255,136,.6);}
+.bs{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:4px;font-weight:700;padding:16px 24px;background:transparent;color:var(--cyan);border:1px solid rgba(0,204,255,.38);cursor:none;transition:all .2s;}
+.bs:hover{background:rgba(0,204,255,.07);border-color:var(--cyan);box-shadow:0 0 18px rgba(0,204,255,.18);}
+.hright{display:flex;align-items:center;justify-content:center;}
+.hex-disp{width:360px;height:360px;}
+
+/* Section */
+.stitle{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:8px;color:var(--muted);margin-bottom:30px;display:flex;align-items:center;gap:14px;}
+.stitle::after{content:'';flex:1;height:1px;background:rgba(0,255,136,.12);}
+.sep{height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,136,.18),transparent);margin:48px 0;}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:56px;}
+.fc{border:1px solid rgba(0,255,136,.1);padding:24px;background:rgba(0,255,136,.02);transition:all .3s;position:relative;overflow:hidden;}
+.fc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);transform:translateX(-100%);transition:transform .4s;}
+.fc:hover::before{transform:translateX(0);}
+.fc:hover{border-color:rgba(0,255,136,.28);background:rgba(0,255,136,.04);}
+.fi{font-size:22px;margin-bottom:10px;}
+.ft{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:3px;color:var(--green);margin-bottom:7px;}
+.fd{font-family:'Rajdhani',sans-serif;font-size:14px;line-height:1.65;color:rgba(0,255,136,.5);}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px;}
+.sc2{border:1px solid rgba(0,255,136,.12);aspect-ratio:16/9;background:rgba(0,255,136,.02);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:all .3s;}
+.sc2:hover{border-color:rgba(0,255,136,.35);box-shadow:0 0 18px rgba(0,255,136,.08);}
+.sn{font-family:'Orbitron',sans-serif;font-size:36px;font-weight:900;color:rgba(0,255,136,.08);}
+.sl3{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:3px;color:var(--muted);text-align:center;}
+
+/* ── PAGE RULES ────────────────────────────────────────────── */
+.rl{display:grid;grid-template-columns:240px 1fr;gap:48px;min-height:80vh;}
+.rn{position:sticky;top:0;height:fit-content;}
+.rnt{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:5px;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid rgba(0,255,136,.1);}
+.rni{display:block;padding:9px 14px;font-size:10px;letter-spacing:3px;color:var(--muted);cursor:none;border-left:2px solid transparent;transition:all .2s;margin-bottom:2px;}
+.rni:hover,.rni.on{color:var(--green);border-left-color:var(--green);background:rgba(0,255,136,.04);}
+.rh{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
+.rnum{font-family:'Orbitron',sans-serif;font-size:52px;font-weight:900;color:rgba(0,255,136,.07);line-height:1;}
+.rtit{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;color:var(--green);letter-spacing:4px;}
+.rsub{font-size:9px;letter-spacing:4px;color:var(--muted);margin-top:3px;}
+.rb{font-family:'Rajdhani',sans-serif;font-size:16px;line-height:1.9;color:rgba(0,255,136,.58);margin-bottom:18px;}
+.rsec{margin-bottom:52px;}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0;}
+.rc{border:1px solid rgba(0,255,136,.1);padding:16px;background:rgba(0,2,12,.6);}
+.rct{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:4px;color:var(--cyan);margin-bottom:8px;}
+.rcb{font-family:'Rajdhani',sans-serif;font-size:14px;line-height:1.65;color:rgba(0,255,136,.5);}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0;}
+.kb{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border:1px solid rgba(0,255,136,.1);}
+.key{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;padding:4px 8px;border:1px solid rgba(0,255,136,.28);color:var(--green);background:rgba(0,255,136,.05);min-width:32px;text-align:center;}
+.kd{font-size:7px;letter-spacing:2px;color:var(--muted);text-align:center;}
+.wt{width:100%;border-collapse:collapse;margin:18px 0;}
+.wt th{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:4px;color:var(--muted);padding:9px 14px;text-align:left;border-bottom:1px solid rgba(0,255,136,.13);}
+.wt td{font-family:'Rajdhani',sans-serif;font-size:14px;color:rgba(0,255,136,.6);padding:11px 14px;border-bottom:1px solid rgba(0,255,136,.05);}
+.wt tr:hover td{background:rgba(0,255,136,.025);color:var(--green);}
+.wn{color:var(--green);font-weight:600;}
+.ws{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--cyan);}
+.tip{border-left:2px solid var(--orange);padding:14px 18px;background:rgba(255,107,0,.04);margin:18px 0;}
+.tipl{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:4px;color:var(--orange);margin-bottom:5px;}
+.tipt{font-family:'Rajdhani',sans-serif;font-size:15px;line-height:1.7;color:rgba(255,107,0,.7);}
+.egrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0;}
+.ec{border:1px solid rgba(0,255,136,.1);padding:14px;background:rgba(0,2,12,.5);display:flex;gap:12px;}
+.ei{font-size:26px;line-height:1;}
+.en{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:var(--green);margin-bottom:3px;}
+.ed{font-family:'Rajdhani',sans-serif;font-size:13px;line-height:1.6;color:rgba(0,255,136,.5);}
+.eh{font-family:'Orbitron',sans-serif;font-size:8px;color:var(--red);margin-top:3px;}
+
+/* ── PAGE DOWNLOAD ─────────────────────────────────────────── */
+.dl{display:flex;flex-direction:column;align-items:center;min-height:80vh;padding:10px 0;}
+.dh{text-align:center;margin-bottom:48px;}
+.dt{font-family:'Orbitron',sans-serif;font-size:34px;font-weight:900;letter-spacing:6px;color:var(--green);text-shadow:0 0 24px rgba(0,255,136,.4);margin-bottom:7px;}
+.ds{font-size:10px;letter-spacing:5px;color:var(--muted);}
+.osb{border:1px solid rgba(0,255,136,.28);padding:18px 32px;background:rgba(0,255,136,.04);display:flex;align-items:center;gap:18px;margin-bottom:44px;position:relative;overflow:hidden;max-width:580px;width:100%;}
+.osb::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);}
+.oic{font-size:34px;}
+.onl{font-size:8px;letter-spacing:5px;color:var(--muted);margin-bottom:3px;}
+.onn{font-family:'Orbitron',sans-serif;font-size:17px;font-weight:700;color:var(--green);letter-spacing:3px;}
+.ons{font-size:9px;letter-spacing:3px;color:var(--cyan);margin-top:2px;}
+.obg{margin-left:auto;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:4px;padding:5px 12px;border:1px solid rgba(0,255,136,.28);color:var(--green);background:rgba(0,255,136,.05);animation:pb 2s infinite;}
+@keyframes pb{0%,100%{border-color:rgba(0,255,136,.25)}50%{border-color:var(--green)}}
+.dlc{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%;max-width:720px;margin-bottom:44px;}
+.dc{border:1px solid rgba(0,255,136,.13);padding:28px;background:rgba(0,2,12,.7);position:relative;display:flex;flex-direction:column;gap:14px;transition:all .3s;}
+.dc::before{content:'';position:absolute;top:-1px;left:-1px;width:18px;height:18px;border-top:2px solid var(--green);border-left:2px solid var(--green);}
+.dc::after{content:'';position:absolute;bottom:-1px;right:-1px;width:18px;height:18px;border-bottom:2px solid var(--green);border-right:2px solid var(--green);}
+.dc.rec{border-color:rgba(0,255,136,.38);box-shadow:0 0 28px rgba(0,255,136,.07);}
+.dc:hover{border-color:rgba(0,255,136,.45);box-shadow:0 0 36px rgba(0,255,136,.1);}
+.dcbg{position:absolute;top:14px;right:14px;font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:3px;padding:3px 9px;background:var(--green);color:#000;font-weight:700;}
+.doi{font-size:38px;line-height:1;}
+.don{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;color:var(--green);letter-spacing:4px;}
+.dov{font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:2px;}
+.dfi{display:flex;gap:14px;font-size:9px;letter-spacing:2px;color:var(--muted);}
+.dlbtn{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:5px;font-weight:900;padding:14px;text-align:center;border:none;cursor:none;transition:all .2s;width:100%;display:block;text-decoration:none;}
+.dlbtn-w{background:var(--cyan);color:#000;box-shadow:0 0 16px rgba(0,204,255,.25);}
+.dlbtn-w:hover{background:#33d6ff;box-shadow:0 0 28px rgba(0,204,255,.45);}
+.dlbtn-m{background:var(--green);color:#000;box-shadow:0 0 16px rgba(0,255,136,.25);}
+.dlbtn-m:hover{background:#33ffaa;box-shadow:0 0 28px rgba(0,255,136,.45);}
+.vb{border:1px solid rgba(0,255,136,.1);padding:22px 32px;background:rgba(0,255,136,.02);width:100%;max-width:720px;margin-bottom:28px;}
+.vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(0,255,136,.07);}
+.vt{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:4px;color:var(--green);}
+.vn{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--cyan);}
+.cl{list-style:none;}
+.cl li{font-family:'Rajdhani',sans-serif;font-size:14px;color:rgba(0,255,136,.5);padding:3px 0;display:flex;gap:8px;}
+.cl li::before{content:'›';color:var(--green);}
+.rqg{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;max-width:720px;}
+.rqc{border:1px solid rgba(0,255,136,.1);padding:18px;background:rgba(0,2,12,.5);}
+.rqo{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:4px;color:var(--cyan);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid rgba(0,204,255,.1);}
+.rqr{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;letter-spacing:1px;border-bottom:1px solid rgba(0,255,136,.04);}
+.rqr:last-child{border:none;}
+.rql{color:var(--muted);}
+.rqv{color:var(--green);}
+
+/* Animations */
+.fi2{opacity:0;transform:translateY(14px);animation:fup .5s ease forwards;}
+@keyframes fup{to{opacity:1;transform:translateY(0)}}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.25s}
+.d4{animation-delay:.32s}.d5{animation-delay:.4s}.d6{animation-delay:.48s}
+</style>
+</head>
+<body>
+<canvas id="hbg"></canvas>
+<div id="sl"></div><div id="vg"></div><div id="gl"></div>
+<div id="cur"></div>
+
+<div id="app">
+  <header id="tb">
+    <div>
+      <div id="logo">RAZOR<span>-</span>GRID</div>
+      <div id="tgl">TACTICAL COMMAND · SECTOR 7</div>
+    </div>
+    <nav id="nav">
+      <button class="nb on" onclick="go('home',this)">◈ ACCUEIL</button>
+      <button class="nb" onclick="go('rules',this)">◈ RÈGLES</button>
+      <button class="nb" onclick="go('dl',this)">◈ TÉLÉCHARGER</button>
+    </nav>
+    <div id="sb2">
+      <div>STATUS <span class="dot">◉</span> ONLINE</div>
+      <div>BUILD <span style="color:var(--green)">7.19</span></div>
+      <div id="clk">--:--:--</div>
+    </div>
+  </header>
+
+  <div id="ct">
+
+    <!-- ═══════ PAGE HOME ═══════ -->
+    <div id="pg-home" class="pg on">
+      <div class="hero">
+        <div>
+          <div class="hbadge fi2">◈ CYBERPUNK FPS · INDIE GAME</div>
+          <h1 class="htitle fi2 d1">RAZOR<span class="d">-</span>GRID</h1>
+          <div class="hsub fi2 d2">SECTOR 7 — NEO-KAELUN CITY</div>
+          <p class="hdesc fi2 d3">Infiltrez les 4 niveaux de la tour Nexus. Neutralisez les vagues d'unités IA de VOID CORP. Complétez vos missions de sabotage, extraction et infiltration avant que les renforts arrivent.</p>
+          <div class="hstats fi2 d4">
+            <div class="st"><div class="sv">4</div><div class="sl2">FLOORS</div></div>
+            <div class="st"><div class="sv">4</div><div class="sl2">WEAPONS</div></div>
+            <div class="st"><div class="sv">∞</div><div class="sl2">WAVES</div></div>
+            <div class="st"><div class="sv">6</div><div class="sl2">MISSIONS</div></div>
+          </div>
+          <div class="cr fi2 d5">
+            <button class="bp" onclick="go('dl',document.querySelectorAll('.nb')[2])">▶ TÉLÉCHARGER</button>
+            <button class="bs" onclick="go('rules',document.querySelectorAll('.nb')[1])">▷ RÈGLES DU JEU</button>
+          </div>
+        </div>
+        <div class="hright fi2 d3">
+          <div class="hex-disp"><canvas id="hcvs" width="360" height="360"></canvas></div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="stitle fi2">FONCTIONNALITÉS</div>
+      <div class="fgrid">
+        <div class="fc fi2 d1"><div class="fi">⚔</div><div class="ft">ARSENAL CYBERPUNK</div><div class="fd">AR d'assaut, fusil à pompe, sniper longue portée et couteau de corps à corps. Chaque arme a son propre rythme tactique.</div></div>
+        <div class="fc fi2 d2"><div class="fi">🤖</div><div class="ft">IA TACTIQUE</div><div class="fd">4 types d'ennemis avec comportements distincts : patrouille, alerte, couverture et boss. Système de LOS réaliste.</div></div>
+        <div class="fc fi2 d3"><div class="fi">🎯</div><div class="ft">MISSIONS VARIÉES</div><div class="fd">Hack, bombe, réparation, extraction, désamorçage furtif. Chaque objectif impose une approche différente.</div></div>
+        <div class="fc fi2 d4"><div class="fi">🏢</div><div class="ft">4 SECTEURS</div><div class="fd">4 étages reliés par ascenseurs sécurisés. Chaque secteur a sa propre densité d'ennemis et ses objectifs.</div></div>
+        <div class="fc fi2 d5"><div class="fi">💥</div><div class="ft">GRENADES & COMBOS</div><div class="fd">Grenades fragmentantes avec rayon d'explosion. Enchaînez les kills pour multiplier votre score jusqu'à x8.</div></div>
+        <div class="fc fi2 d6"><div class="fi">👁</div><div class="ft">RADAR TACTIQUE</div><div class="fd">Minimap animée avec scan rotatif, affichage des ennemis et des objectifs. Navigation précise entre étages.</div></div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="stitle fi2">APERÇUS</div>
+      <div class="sgrid">
+        <div class="sc2 fi2 d1"><div class="sn">01</div><div class="sl3">MENU TACTIQUE<br>CARTE 3D INTERACTIVE</div></div>
+        <div class="sc2 fi2 d2"><div class="sn">02</div><div class="sl3">COMBAT EN SECTEUR<br>WAVE SYSTEM</div></div>
+        <div class="sc2 fi2 d3"><div class="sn">03</div><div class="sl3">INTERFACE HUD<br>RADAR & ARSENAL</div></div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE RULES ═══════ -->
+    <div id="pg-rules" class="pg">
+      <div class="rl">
+        <aside class="rn">
+          <div class="rnt">NAVIGATION</div>
+          <a class="rni on" onclick="sTo('r1',this)">01 — OBJECTIF</a>
+          <a class="rni" onclick="sTo('r2',this)">02 — CONTRÔLES</a>
+          <a class="rni" onclick="sTo('r3',this)">03 — ARSENAL</a>
+          <a class="rni" onclick="sTo('r4',this)">04 — ENNEMIS</a>
+          <a class="rni" onclick="sTo('r5',this)">05 — MISSIONS</a>
+          <a class="rni" onclick="sTo('r6',this)">06 — TACTIQUES</a>
+        </aside>
+        <div class="rules-content">
+          <div id="r1" class="rsec fi2">
+            <div class="rh"><div class="rnum">01</div><div><div class="rtit">OBJECTIF</div><div class="rsub">MISSION BRIEFING</div></div></div>
+            <p class="rb">Vous êtes Ghost-7, agent infiltré dans la tour Nexus de VOID CORP. Neutralisez les vagues d'unités IA, complétez les objectifs assignés et survivez le plus longtemps possible dans les 4 secteurs.</p>
+            <p class="rb">Le score augmente à chaque kill. Les combos multiplient les points. Les missions complétées accordent des bonus massifs.</p>
+            <div class="rgrid">
+              <div class="rc"><div class="rct">VICTOIRE</div><div class="rcb">Survivre à toutes les vagues d'un secteur et compléter l'objectif de mission principal.</div></div>
+              <div class="rc"><div class="rct">GAME OVER</div><div class="rcb">Vos points de vie tombent à zéro. Vous pouvez relancer la mission depuis le début.</div></div>
+            </div>
+          </div>
+          <div id="r2" class="rsec fi2 d1">
+            <div class="rh"><div class="rnum">02</div><div><div class="rtit">CONTRÔLES</div><div class="rsub">KEYBINDINGS</div></div></div>
+            <div class="kgrid">
+              <div class="kb"><div class="key">ZQSD</div><div class="kd">DÉPLACEMENT</div></div>
+              <div class="kb"><div class="key">SOURIS</div><div class="kd">VISER</div></div>
+              <div class="kb"><div class="key">CLIC G</div><div class="kd">TIRER</div></div>
+              <div class="kb"><div class="key">CLIC D</div><div class="kd">ADS</div></div>
+              <div class="kb"><div class="key">R</div><div class="kd">RECHARGER</div></div>
+              <div class="kb"><div class="key">SHIFT</div><div class="kd">SPRINT</div></div>
+              <div class="kb"><div class="key">F</div><div class="kd">COUTEAU</div></div>
+              <div class="kb"><div class="key">G</div><div class="kd">GRENADE</div></div>
+              <div class="kb"><div class="key">E</div><div class="kd">INTERAGIR</div></div>
+              <div class="kb"><div class="key">1–4</div><div class="kd">ARMES</div></div>
+              <div class="kb"><div class="key">ESC</div><div class="kd">PAUSE</div></div>
+              <div class="kb"><div class="key">F11</div><div class="kd">PLEIN ÉCRAN</div></div>
+            </div>
+          </div>
+          <div id="r3" class="rsec fi2 d1">
+            <div class="rh"><div class="rnum">03</div><div><div class="rtit">ARSENAL</div><div class="rsub">WEAPONS LOADOUT</div></div></div>
+            <table class="wt">
+              <thead><tr><th>ARME</th><th>TOUCHE</th><th>MODE</th><th>CHARGEUR</th><th>PORTÉE</th></tr></thead>
+              <tbody>
+                <tr><td class="wn">AR-7 ASSAULT RIFLE</td><td class="ws">1</td><td class="ws">AUTO</td><td class="ws">30</td><td class="ws">MOYENNE</td></tr>
+                <tr><td class="wn">SG-12 SHOTGUN</td><td class="ws">2</td><td class="ws">SEMI</td><td class="ws">8</td><td class="ws">COURTE</td></tr>
+                <tr><td class="wn">SR-1 SNIPER</td><td class="ws">3</td><td class="ws">BOLT</td><td class="ws">5</td><td class="ws">LONGUE</td></tr>
+                <tr><td class="wn">TACTICAL KNIFE</td><td class="ws">F</td><td class="ws">CORPS</td><td class="ws">∞</td><td class="ws">CONTACT</td></tr>
+              </tbody>
+            </table>
+            <div class="tip"><div class="tipl">◈ CONSEIL TACTIQUE</div><div class="tipt">Le sniper one-shots les unités basiques à longue portée. Gardez le shotgun pour les couloirs. Le couteau est silencieux — idéal pour les missions furtives.</div></div>
+          </div>
+          <div id="r4" class="rsec fi2 d1">
+            <div class="rh"><div class="rnum">04</div><div><div class="rtit">ENNEMIS</div><div class="rsub">THREAT ANALYSIS</div></div></div>
+            <div class="egrid">
+              <div class="ec"><div class="ei">🤖</div><div><div class="en">GRUNT</div><div class="ed">Unité standard. Patrouille, attaque à vue. Faible résistance.</div><div class="eh">❤ HP FAIBLE · RAPIDE</div></div></div>
+              <div class="ec"><div class="ei">🦾</div><div><div class="en">HEAVY</div><div class="ed">Blindée, lente, très résistante. Dégâts élevés au contact.</div><div class="eh">❤❤❤ HP ÉLEVÉ · LENT</div></div></div>
+              <div class="ec"><div class="ei">🎯</div><div><div class="en">SNIPER</div><div class="ed">Unité longue portée. Se cache, tire de loin. Priorité haute.</div><div class="eh">❤❤ HP MOYEN · STATIQUE</div></div></div>
+              <div class="ec"><div class="ei">👑</div><div><div class="en">BOSS</div><div class="ed">Élite VOID CORP. Barre de vie dédiée. Attaque en rafales.</div><div class="eh">❤❤❤❤❤ BOSS · ÉLITE</div></div></div>
+            </div>
+          </div>
+          <div id="r5" class="rsec fi2 d1">
+            <div class="rh"><div class="rnum">05</div><div><div class="rtit">MISSIONS</div><div class="rsub">OBJECTIVES</div></div></div>
+            <div class="rgrid">
+              <div class="rc"><div class="rct">💻 HACK</div><div class="rcb">Maintenez E sur le terminal 4.5s. Les ennemis sont alertés — défendez le point.</div></div>
+              <div class="rc"><div class="rct">💣 BOMBE</div><div class="rcb">Désamorcez en 3.5s. La bombe explose si vous échouez.</div></div>
+              <div class="rc"><div class="rct">🔧 RÉPARATION</div><div class="rcb">Réparez le système en 5.0s. Vous êtes ralenti pendant l'opération.</div></div>
+              <div class="rc"><div class="rct">📦 EXTRACTION</div><div class="rcb">Récupérez la cible en 2.5s, rejoignez la zone d'extraction.</div></div>
+            </div>
+            <div class="tip"><div class="tipl">◈ MISSION FURTIVE</div><div class="tipt">Certaines missions interdisent de déclencher une alerte. Couteau, évitement des patrouilles, terminals de coupure de caméra.</div></div>
+          </div>
+          <div id="r6" class="rsec fi2 d1">
+            <div class="rh"><div class="rnum">06</div><div><div class="rtit">TACTIQUES</div><div class="rsub">PRO TIPS</div></div></div>
+            <div class="rgrid">
+              <div class="rc"><div class="rct">ASCENSEURS</div><div class="rcb">Immunisés aux dégâts pendant le transit. Utilisez-les pour fuir si débordé.</div></div>
+              <div class="rc"><div class="rct">COMBOS</div><div class="rcb">Enchaînez les kills rapidement : multiplicateur x1→x8. Le timer reset à chaque kill.</div></div>
+              <div class="rc"><div class="rct">KITS MÉDICAUX</div><div class="rcb">Apparaissent aléatoirement. Mémorisez leurs positions pour les fins de wave critiques.</div></div>
+              <div class="rc"><div class="rct">LINE OF SIGHT</div><div class="rcb">Les ennemis perdent votre trace après 3.5s hors de vue. Utilisez les couverts.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE DOWNLOAD ═══════ -->
+    <div id="pg-dl" class="pg">
+      <div class="dl">
+        <div class="dh fi2">
+          <div class="dt">TÉLÉCHARGEMENT</div>
+          <div class="ds">CHOISISSEZ VOTRE PLATEFORME</div>
+        </div>
+        <div class="osb fi2 d1" id="osb">
+          <div class="oic" id="oic">💻</div>
+          <div>
+            <div class="onl">SYSTÈME DÉTECTÉ</div>
+            <div class="onn" id="onn">DÉTECTION...</div>
+            <div class="ons" id="ons">ANALYSE EN COURS</div>
+          </div>
+          <div class="obg" id="obg">◉ ANALYSE</div>
+        </div>
+        <div class="dlc fi2 d2">
+          <div class="dc" id="cw">
+            <div class="doi">🪟</div>
+            <div><div class="don">WINDOWS</div><div class="dov">WINDOWS 10 / 11 · x64</div></div>
+            <div class="dfi"><span>📦 .EXE INSTALLER</span><span>⚡ ~120 MB</span></div>
+            <!-- ↓ Remplace href par ton vrai lien de téléchargement Windows -->
+            <a class="dlbtn dlbtn-w" href="RAZOR-GRID-Setup-1.0.0.exe" download>▼ TÉLÉCHARGER WINDOWS</a>
+          </div>
+          <div class="dc" id="cm">
+            <div class="doi">🍎</div>
+            <div><div class="don">MACOS</div><div class="dov">MACOS 11+ · INTEL & APPLE SILICON</div></div>
+            <div class="dfi"><span>📦 .DMG IMAGE</span><span>⚡ ~140 MB</span></div>
+            <!-- ↓ Remplace href par ton vrai lien de téléchargement Mac -->
+            <a class="dlbtn dlbtn-m" href="RAZOR-GRID-1.0.0.dmg" download>▼ TÉLÉCHARGER MACOS</a>
+          </div>
+        </div>
+        <div class="vb fi2 d3">
+          <div class="vh"><div class="vt">◈ CHANGELOG</div><div class="vn">v1.0.0 — RELEASE</div></div>
+          <ul class="cl">
+            <li>Lancement initial — 4 secteurs jouables</li>
+            <li>Système de missions : hack, bombe, extraction, réparation</li>
+            <li>Arsenal complet : AR, Shotgun, Sniper, Couteau</li>
+            <li>IA ennemie avec 4 types distincts dont boss</li>
+            <li>Menu tactique 3D interactif avec carte de la ville</li>
+            <li>Système de score, combo et classement</li>
+          </ul>
+        </div>
+        <div class="rqg fi2 d4">
+          <div class="rqc">
+            <div class="rqo">🪟 WINDOWS</div>
+            <div class="rqr"><span class="rql">OS</span><span class="rqv">Windows 10 64-bit</span></div>
+            <div class="rqr"><span class="rql">CPU</span><span class="rqv">Intel i5 / Ryzen 5</span></div>
+            <div class="rqr"><span class="rql">RAM</span><span class="rqv">8 GB</span></div>
+            <div class="rqr"><span class="rql">GPU</span><span class="rqv">GTX 1060 / RX 580</span></div>
+            <div class="rqr"><span class="rql">STOCKAGE</span><span class="rqv">500 MB</span></div>
+          </div>
+          <div class="rqc">
+            <div class="rqo">🍎 MACOS</div>
+            <div class="rqr"><span class="rql">OS</span><span class="rqv">macOS 11 Big Sur+</span></div>
+            <div class="rqr"><span class="rql">CPU</span><span class="rqv">Intel i5 / Apple M1</span></div>
+            <div class="rqr"><span class="rql">RAM</span><span class="rqv">8 GB</span></div>
+            <div class="rqr"><span class="rql">GPU</span><span class="rqv">GPU intégré suffisant</span></div>
+            <div class="rqr"><span class="rql">STOCKAGE</span><span class="rqv">500 MB</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /ct -->
+
+  <div id="tkw"><div id="tk">◈ &nbsp; RAZOR-GRID v1.0.0 DISPONIBLE &nbsp; ◈ &nbsp; NEO-KAELUN CITY SOUS SIÈGE — 847 NŒUDS COMPROMIS &nbsp; ◈ &nbsp; VOID CORP DÉPLOIE DES RENFORTS EN SECTEUR 3 &nbsp; ◈ &nbsp; AGENT GHOST-7 EN MISSION — SIGNAL ACTIF &nbsp; ◈ &nbsp; OPÉRATION PHANTOM EN COURS &nbsp; ◈ &nbsp; PATROUILLES RENFORCÉES — TOUR NEXUS &nbsp; ◈ &nbsp;</div></div>
+</div>
+
+<script>
+// Cursor
+const cur=document.getElementById('cur');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';});
+
+// Clock
+(function tick(){const n=new Date(),p=v=>String(v).padStart(2,'0');document.getElementById('clk').textContent=p(n.getHours())+':'+p(n.getMinutes())+':'+p(n.getSeconds());setTimeout(tick,1000);})();
+
+// Hex background
+(function(){
+  const c=document.getElementById('hbg'),x=c.getContext('2d');
+  let W,H;
+  function rsz(){W=c.width=innerWidth;H=c.height=innerHeight;}rsz();
+  addEventListener('resize',rsz);
+  let t=0;const S=26;
+  function hx(cx,cy,r,a){x.beginPath();for(let i=0;i<6;i++){const ag=Math.PI/180*(60*i-30);i?x.lineTo(cx+r*Math.cos(ag),cy+r*Math.sin(ag)):x.moveTo(cx+r*Math.cos(ag),cy+r*Math.sin(ag));}x.closePath();x.strokeStyle=`rgba(0,255,136,${a})`;x.lineWidth=.5;x.stroke();}
+  function loop(){x.clearRect(0,0,W,H);t+=.003;const dx=S*1.732,dy=S*1.5;
+    for(let r=0;r<Math.ceil(H/dy)+2;r++)for(let cc=0;cc<Math.ceil(W/dx)+2;cc++){
+      const cx2=cc*dx+(r%2?dx/2:0)-dx,cy2=r*dy-dy;
+      const d=Math.sqrt((cx2-W/2)**2+(cy2-H/2)**2);
+      hx(cx2,cy2,S-1,(Math.sin(t-d*.008)*.5+.5)*.06+.01);}
+    requestAnimationFrame(loop);}loop();
+})();
+
+// Hero canvas
+(function(){
+  const c=document.getElementById('hcvs');if(!c)return;
+  const x=c.getContext('2d'),W=360,H=360,cx=W/2,cy=H/2;
+  let t=0;
+  function hx(px,py,r,col,lw){x.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);i?x.lineTo(px+r*Math.cos(a),py+r*Math.sin(a)):x.moveTo(px+r*Math.cos(a),py+r*Math.sin(a));}x.closePath();x.strokeStyle=col;x.lineWidth=lw||1;x.stroke();}
+  function loop(){x.clearRect(0,0,W,H);t+=.012;
+    // orbiting dots
+    for(let i=0;i<6;i++){const a=t+(Math.PI*2/6)*i,r=125+Math.sin(t*2+i)*7;
+      const gd=x.createRadialGradient(cx+r*Math.cos(a),cy+r*Math.sin(a),0,cx+r*Math.cos(a),cy+r*Math.sin(a),5);
+      gd.addColorStop(0,'rgba(0,255,136,.9)');gd.addColorStop(1,'rgba(0,255,136,0)');
+      x.beginPath();x.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),4,0,Math.PI*2);x.fillStyle=gd;x.fill();}
+    // rings
+    x.save();x.translate(cx,cy);x.rotate(t*.3);hx(0,0,145,`rgba(0,255,136,${.14+Math.sin(t)*.05})`);x.restore();
+    x.save();x.translate(cx,cy);x.rotate(-t*.2);hx(0,0,118,`rgba(0,255,136,${.22+Math.sin(t*1.5)*.07})`,1.5);x.restore();
+    x.save();x.translate(cx,cy);x.rotate(t*.5);hx(0,0,88,`rgba(0,204,255,.24)`);x.restore();
+    x.save();x.translate(cx,cy);x.rotate(-t*.8);hx(0,0,62,`rgba(0,255,136,${.3+Math.sin(t*2)*.1})`,2);x.restore();
+    // center hex fill
+    x.save();x.translate(cx,cy);x.rotate(t*.15);
+    x.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);i?x.lineTo(42*Math.cos(a),42*Math.sin(a)):x.moveTo(42*Math.cos(a),42*Math.sin(a));}x.closePath();
+    const gf=x.createRadialGradient(0,0,0,0,0,42);gf.addColorStop(0,'rgba(0,40,20,.9)');gf.addColorStop(1,'rgba(0,10,6,.9)');
+    x.fillStyle=gf;x.fill();x.strokeStyle='rgba(0,255,136,.8)';x.lineWidth=2;x.stroke();x.restore();
+    // R
+    x.font='bold 40px Orbitron,monospace';x.textAlign='center';x.textBaseline='middle';
+    x.shadowColor='rgba(0,255,136,.8)';x.shadowBlur=22;
+    x.fillStyle=`rgba(0,255,136,${.85+Math.sin(t*2)*.15})`;x.fillText('R',cx,cy+2);x.shadowBlur=0;
+    // scan line
+    const sa=t*1.5,sl=150;
+    x.save();x.translate(cx,cy);
+    const gl=x.createLinearGradient(0,0,sl*Math.cos(sa),sl*Math.sin(sa));
+    gl.addColorStop(0,'rgba(0,255,136,0)');gl.addColorStop(.7,'rgba(0,255,136,.4)');gl.addColorStop(1,'rgba(0,255,136,0)');
+    x.strokeStyle=gl;x.lineWidth=1.5;x.beginPath();x.moveTo(0,0);x.lineTo(sl*Math.cos(sa),sl*Math.sin(sa));x.stroke();x.restore();
+    // vertex dots
+    for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30),br=158;
+      x.beginPath();x.arc(cx+br*Math.cos(a),cy+br*Math.sin(a),3,0,Math.PI*2);
+      x.fillStyle=`rgba(0,255,136,${.4+Math.sin(t*3+i)*.3})`;x.fill();}
+    requestAnimationFrame(loop);}loop();
+})();
+
+// Navigation
+function go(name,btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('on');
+  if(btn)btn.classList.add('on');
+  if(name==='dl')detectOS();
+}
+
+// Rules scroll
+function sTo(id,el){
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.rni').forEach(i=>i.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// OS Detection
+function detectOS(){
+  const ua=navigator.userAgent.toLowerCase();
+  const pl=(navigator.platform||'').toLowerCase();
+  const [ic,nn,ns,bg,cw,cm]=['oic','onn','ons','obg','cw','cm'].map(id=>document.getElementById(id));
+  // clean badges
+  [cw,cm].forEach(c=>{c.classList.remove('rec');c.querySelector('.dcbg')?.remove();});
+  let os='unknown';
+  if(ua.includes('win')||pl.includes('win'))os='win';
+  else if(ua.includes('mac')||pl.includes('mac'))os='mac';
+  if(os==='win'){ic.textContent='🪟';nn.textContent='WINDOWS DÉTECTÉ';ns.textContent='BUILD .EXE RECOMMANDÉ POUR VOUS';bg.textContent='◉ RECOMMANDÉ';cw.classList.add('rec');const b=document.createElement('div');b.className='dcbg';b.textContent='★ VOTRE OS';cw.appendChild(b);}
+  else if(os==='mac'){ic.textContent='🍎';nn.textContent='MACOS DÉTECTÉ';ns.textContent='BUILD .DMG RECOMMANDÉ POUR VOUS';bg.textContent='◉ RECOMMANDÉ';cm.classList.add('rec');const b=document.createElement('div');b.className='dcbg';b.textContent='★ VOTRE OS';cm.appendChild(b);}
+  else{ic.textContent='💻';nn.textContent='SYSTÈME NON IDENTIFIÉ';ns.textContent='CHOISISSEZ MANUELLEMENT VOTRE PLATEFORME';bg.textContent='? INCONNU';}
+}
+detectOS();
+</script>
+</body>
+</html>
